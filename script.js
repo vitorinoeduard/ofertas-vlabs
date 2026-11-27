@@ -19,6 +19,16 @@ function createCard(offer) {
     ? `<div class="card-img-box"><img src="${offer.imagem}" alt="${offer.titulo}" class="card-img" loading="lazy" /></div>`
     : "";
 
+  // Define o texto do botão automaticamente pela loja ou pelo link
+  const isMercadoLivre =
+    offer.loja?.toLowerCase() === "mercado livre" ||
+    offer.url.includes("mercadolivre") ||
+    offer.url.includes("meli.la");
+
+  const ctaText = isMercadoLivre
+    ? "Ver preço atualizado no Mercado Livre"
+    : `Ver preço atualizado na ${offer.loja || "Amazon"}`;
+
   article.innerHTML = `
     <div class="card-meta">
       <span class="badge">${offer.categoria}</span>
@@ -33,13 +43,12 @@ function createCard(offer) {
       target="_blank"
       rel="noopener noreferrer sponsored"
     >
-      Ver preço atualizado na Amazon
+      ${ctaText}
     </a>
   `;
 
   return article;
 }
-
 function renderOffers(list) {
   grid.innerHTML = "";
 
