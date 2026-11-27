@@ -1,4 +1,13 @@
-[
+[ 
+  {
+    "id": "midea-ai-ecomaster-9000-frio",
+    "titulo": "Ar-Condicionado Split Inverter Midea AI Ecomaster 9.000 BTUs Frio (220V)",
+    "categoria": "Casa & Garagem",
+    "destaque": "Oferta do dia",
+    "imagem": "img/arvlab.png",
+    "descricao": "Inverter com Inteligência Artificial que entrega até 30% extra de economia de energia e controle de umidade. Possui Wi-Fi integrado (Alexa, Google e Siri), modo Smart Turbo que gela em 30 segundos, tripla filtragem Air Magic e serpentina de cobre com proteção Gold Fin.",
+    "url": "https://www.amazon.com.br/gp/product/B0FCSP9NS4?smid=AETYVFGF5IJ4G&psc=1&linkCode=ll2&tag=vlabsofertas-20&linkId=39601d2459083e97990e337f56485f46&ref_=as_li_ss_tl"
+  },
   { "id": "dolce-gusto-genio-s-plus",
     "titulo": "Cafeteira Nescafé Dolce Gusto Genio S Plus (Preta)",
     "categoria": "Casa & Garagem",
