@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ofertas VLABS | As melhores ofertas em um só lugar</title>
+  <link rel="icon" type="image/png" href="img/ofertasvlabs.png">
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header class="header">
+  <div class="container">
+    <div class="logo-container">
+      <a href="./" class="logo-link" aria-label="Voltar para a página inicial">
+        <img src="img/ofertasvlabs.png" alt="Ofertas VLABS - As melhores ofertas em um só lugar" class="logo-img" />
+      </a>
+    </div>
+  </div>
+</header>
+
+  <main class="container">
+    <nav class="filters" id="filters" aria-label="Filtrar por categoria">
+      <button class="filter-btn active" data-category="todas">Todas</button>
+    </nav>
+
+    <section class="grid" id="offers-grid" aria-live="polite">
+      <p class="status-msg">Carregando ofertas...</p>
+    </section>
+
+    <section id="sobre" class="info-box">
+      <h2>Sobre o Ofertas VLABS</h2>
+      <p>
+        Este site reúne recomendações independentes de produtos avaliados por custo-benefício e utilidade real.
+        Os preços e a disponibilidade variam conforme o estoque da loja parceira, por isso sempre verifique o valor atualizado diretamente na página do produto.
+      </p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p class="disclaimer">
+        <strong>Aviso legal:</strong> Como Associado da Amazon, eu ganho com compras qualificadas.
+      </p>
+      <p class="footer-links">
+        <a href="#sobre">Sobre</a> •
+        <a href="#privacidade" id="privacy-toggle">Política de Privacidade</a>
+      </p>
+      <p id="privacy-text" class="privacy-text hidden">
+        Este site não coleta dados pessoais sensíveis. Ao clicar em uma oferta, você será direcionado ao site oficial da Amazon, sujeito à política de privacidade e cookies da plataforma.
+      </p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
