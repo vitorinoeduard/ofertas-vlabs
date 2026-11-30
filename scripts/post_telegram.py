@@ -3,7 +3,9 @@
 
 import html
 import json
+import math
 import os
+import re
 import subprocess
 import sys
 import urllib.error
@@ -96,20 +98,109 @@ def find_new_mercado_livre_offers(
     return new_ml_offers
 
 
+def summarize_description(offer: dict, max_length: int = 140) -> str:
+    """Retorna descricao_curta se existir, ou resume descricao na 1ª frase / até max_length chars."""
+    short_desc = str(offer.get("descricao_curta") or "").strip()
+    if short_desc:
+        return short_desc
+
+    raw_desc = " ".join(str(offer.get("descricao") or "").split())
+    if not raw_desc:
+        return ""
+
+    first_sentence = re.split(r"(?<=[.!?])(?:\s+|$)", raw_desc, maxsplit=1)[0].strip()
+    if len(first_sentence) <= max_length:
+        return first_sentence
+
+    window = first_sentence[: max_length + 1]
+    if " " in window:
+        truncated = window.rsplit(" ", 1)[0]
+    else:
+        truncated = first_sentence[:max_length]
+    truncated = truncated.rstrip(" ,;:-")
+    return f"{truncated}..."
+
+
+def parse_price(value: object) -> float | None:
+    """Converte número ou string monetária (ex: '199,90', '1.234,56') para float."""
+    if value is None or isinstance(value, bool):
+        return None
+
+    if isinstance(value, (int, float)):
+        parsed = float(value)
+        return parsed if math.isfinite(parsed) and parsed > 0 else None
+
+    if not isinstance(value, str):
+        return None
+
+    cleaned = value.strip()
+    if not cleaned:
+        return None
+
+    cleaned = re.sub(r"^\s*R\$\s*", "", cleaned, flags=re.IGNORECASE).strip()
+    cleaned = cleaned.replace(" ", "")
+
+    if "," in cleaned and "." in cleaned:
+        if cleaned.rfind(",") > cleaned.rfind("."):
+            cleaned = cleaned.replace(".", "").replace(",", ".")
+        else:
+            cleaned = cleaned.replace(",", "")
+    elif "," in cleaned:
+        cleaned = cleaned.replace(",", ".")
+    elif cleaned.count(".") > 1:
+        cleaned = cleaned.replace(".", "")
+
+    try:
+        parsed = float(cleaned)
+    except ValueError:
+        return None
+
+    return parsed if math.isfinite(parsed) and parsed > 0 else None
+
+
+def format_price_brl(value: float) -> str:
+    """Formata um valor numérico no padrão monetário brasileiro (R$ 1.234,56)."""
+    formatted = f"{value:,.2f}".replace(",", "_").replace(".", ",").replace("_", ".")
+    return f"R$ {formatted}"
+
+
+def build_price_block(offer: dict) -> str:
+    """Monta o bloco HTML de preço e desconto, ou string vazia se não houver preço."""
+    preco_atual = parse_price(offer.get("preco_atual"))
+    if preco_atual is None:
+        return ""
+
+    preco_original = parse_price(offer.get("preco_original"))
+    preco_atual_fmt = format_price_brl(preco_atual)
+    aviso = "<i>⚠️ Valor conferido na postagem, sujeito a alteração</i>"
+
+    if preco_original is not None and preco_original > preco_atual:
+        desconto = round((1 - preco_atual / preco_original) * 100)
+        preco_original_fmt = format_price_brl(preco_original)
+        return (
+            f"❌ De: <s>{preco_original_fmt}</s>\n"
+            f"💰 <b>Por: {preco_atual_fmt} ({desconto}% OFF)</b>\n"
+            f"{aviso}"
+        )
+
+    return f"💰 <b>Por: {preco_atual_fmt}</b>\n{aviso}"
+
+
 def format_message(offer: dict) -> str:
     """Formata a mensagem HTML da oferta para envio ao Telegram."""
     titulo = html.escape(str(offer.get("titulo") or "").strip(), quote=False)
-    descricao = html.escape(str(offer.get("descricao") or "").strip(), quote=False)
-    categoria = html.escape(str(offer.get("categoria") or "").strip(), quote=False)
+    descricao_resumida = html.escape(summarize_description(offer), quote=False)
+    bloco_preco = build_price_block(offer)
     url = html.escape(str(offer.get("url") or "").strip(), quote=False)
 
-    return (
-        f"🔥 <b>{titulo}</b>\n\n"
-        f"{descricao}\n\n"
-        f"🏷️ <i>Categoria: {categoria}</i>\n\n"
-        f"👇 <b>Confira a oferta no Mercado Livre:</b>\n"
-        f"{url}"
-    )
+    sections = [f"🔥 <b>{titulo}</b>"]
+    if descricao_resumida:
+        sections.append(descricao_resumida)
+    if bloco_preco:
+        sections.append(bloco_preco)
+    sections.append(f"👇 <b>Confira a oferta no Mercado Livre:</b>\n{url}")
+
+    return "\n\n".join(sections)
 
 
 def send_telegram_message(bot_token: str, chat_id: str, message: str) -> None:
