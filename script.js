@@ -3,57 +3,175 @@ const filtersContainer = document.getElementById("filters");
 const privacyToggle = document.getElementById("privacy-toggle");
 const privacyText = document.getElementById("privacy-text");
 
+const MERCADO_LIVRE_DOMAINS = [
+  "mercadolivre.com",
+  "mercadolivre.com.br",
+  "meli.la",
+];
+
+const AMAZON_DOMAINS = [
+  "amazon.com",
+  "amazon.com.br",
+  "amzn.to",
+  "amzn.com",
+];
+
 let allOffers = [];
 
-privacyToggle.addEventListener("click", (e) => {
-  e.preventDefault();
-  privacyText.classList.toggle("hidden");
-});
+if (privacyToggle && privacyText) {
+  privacyToggle.addEventListener("click", (e) => {
+    e.preventDefault();
+    privacyText.classList.toggle("hidden");
+  });
+}
+
+function isAllowedDomain(hostname, allowedDomains) {
+  const host = (hostname || "").toLowerCase().replace(/\.$/, "");
+  return allowedDomains.some(
+    (domain) => host === domain || host.endsWith(`.${domain}`)
+  );
+}
+
+function isAmazonHost(hostname) {
+  const host = (hostname || "").toLowerCase().replace(/\.$/, "");
+  return (
+    isAllowedDomain(host, AMAZON_DOMAINS) ||
+    host.startsWith("amazon.") ||
+    host.includes(".amazon.")
+  );
+}
+
+function getSafeOfferUrl(rawUrl) {
+  if (typeof rawUrl !== "string") return null;
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.href;
+    }
+  } catch {
+    return null;
+  }
+
+  return null;
+}
+
+function getSafeImageUrl(rawSrc) {
+  if (typeof rawSrc !== "string") return null;
+  const trimmed = rawSrc.trim();
+  if (!trimmed) return null;
+
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.href;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  }
+
+  if (
+    trimmed.startsWith("//") ||
+    /^[a-zA-Z][a-zA-Z0-9+.-]*:/i.test(trimmed) ||
+    trimmed.includes("..")
+  ) {
+    return null;
+  }
+
+  return trimmed;
+}
+
+function createStatusMessage(text) {
+  const p = document.createElement("p");
+  p.className = "status-msg";
+  p.textContent = text;
+  return p;
+}
 
 function createCard(offer) {
   const article = document.createElement("article");
   article.className = "card";
-  article.id = offer.id;
+  if (offer.id) {
+    article.id = String(offer.id);
+  }
 
-  const imgHtml = offer.imagem
-    ? `<div class="card-img-box"><img src="${offer.imagem}" alt="${offer.titulo}" class="card-img" loading="lazy" /></div>`
-    : "";
+  const meta = document.createElement("div");
+  meta.className = "card-meta";
 
-  // Define o texto do botão automaticamente pela loja ou pelo link
+  const badge = document.createElement("span");
+  badge.className = "badge";
+  badge.textContent = offer.categoria || "";
+
+  const highlight = document.createElement("span");
+  highlight.textContent = offer.destaque || "Curadoria";
+
+  meta.append(badge, highlight);
+  article.appendChild(meta);
+
+  const safeImageUrl = getSafeImageUrl(offer.imagem);
+  if (safeImageUrl) {
+    const imgBox = document.createElement("div");
+    imgBox.className = "card-img-box";
+
+    const img = document.createElement("img");
+    img.src = safeImageUrl;
+    img.alt = offer.titulo || "";
+    img.className = "card-img";
+    img.loading = "lazy";
+
+    imgBox.appendChild(img);
+    article.appendChild(imgBox);
+  }
+
+  const title = document.createElement("h3");
+  title.textContent = offer.titulo || "";
+  article.appendChild(title);
+
+  const description = document.createElement("p");
+  description.textContent = offer.descricao || "";
+  article.appendChild(description);
+
+  const safeOfferUrl = getSafeOfferUrl(offer.url);
+  const offerHostname = safeOfferUrl ? new URL(safeOfferUrl).hostname : "";
+  const lojaNormalized =
+    typeof offer.loja === "string" ? offer.loja.trim().toLowerCase() : "";
+
+  // Define o texto do botão automaticamente pela loja ou pelo domínio validado
   const isMercadoLivre =
-    offer.loja?.toLowerCase() === "mercado livre" ||
-    offer.url.includes("mercadolivre") ||
-    offer.url.includes("meli.la");
+    !isAmazonHost(offerHostname) &&
+    (lojaNormalized === "mercado livre" ||
+      isAllowedDomain(offerHostname, MERCADO_LIVRE_DOMAINS));
 
   const ctaText = isMercadoLivre
     ? "Ver preço atualizado no Mercado Livre"
     : `Ver preço atualizado na ${offer.loja || "Amazon"}`;
 
-  article.innerHTML = `
-    <div class="card-meta">
-      <span class="badge">${offer.categoria}</span>
-      <span>${offer.destaque || "Curadoria"}</span>
-    </div>
-    ${imgHtml}
-    <h3>${offer.titulo}</h3>
-    <p>${offer.descricao}</p>
-    <a
-      class="cta-btn"
-      href="${offer.url}"
-      target="_blank"
-      rel="noopener noreferrer sponsored"
-    >
-      ${ctaText}
-    </a>
-  `;
+  const link = document.createElement("a");
+  link.className = "cta-btn";
+  link.textContent = ctaText;
 
+  if (safeOfferUrl) {
+    link.href = safeOfferUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer nofollow sponsored";
+  } else {
+    link.setAttribute("aria-disabled", "true");
+  }
+
+  article.appendChild(link);
   return article;
 }
+
 function renderOffers(list) {
-  grid.innerHTML = "";
+  grid.replaceChildren();
 
   if (!list.length) {
-    grid.innerHTML = `<p class="status-msg">Nenhuma oferta encontrada nesta categoria.</p>`;
+    grid.appendChild(createStatusMessage("Nenhuma oferta encontrada nesta categoria."));
     return;
   }
 
@@ -107,7 +225,11 @@ async function init() {
       renderOffers(allOffers);
     }
   } catch (err) {
-    grid.innerHTML = `<p class="status-msg">Não foi possível carregar as ofertas. Verifique se o site está rodando em um servidor local ou GitHub Pages.</p>`;
+    grid.replaceChildren(
+      createStatusMessage(
+        "Não foi possível carregar as ofertas. Verifique se o site está rodando em um servidor local ou GitHub Pages."
+      )
+    );
     console.error(err);
   }
 }

@@ -2,6 +2,7 @@
 """Posta novas ofertas do Mercado Livre no Telegram quando ofertas.json é atualizado."""
 
 import html
+import http.client
 import json
 import math
 import os
@@ -14,6 +15,17 @@ import urllib.request
 from pathlib import Path
 
 OFERTAS_FILE = "ofertas.json"
+MERCADO_LIVRE_DOMAINS = (
+    "mercadolivre.com",
+    "mercadolivre.com.br",
+    "meli.la",
+)
+AMAZON_DOMAINS = (
+    "amazon.com",
+    "amazon.com.br",
+    "amzn.to",
+    "amzn.com",
+)
 
 
 def load_current_offers(file_path: Path) -> list[dict]:
@@ -35,9 +47,10 @@ def load_previous_offers(repo_root: Path, relative_path: str = OFERTAS_FILE) -> 
             text=True,
             encoding="utf-8",
             errors="replace",
+            timeout=15,
             check=False,
         )
-    except OSError as exc:
+    except (OSError, subprocess.SubprocessError) as exc:
         print(f"Aviso: não foi possível executar git show HEAD~1:{relative_path} ({exc}).")
         return []
 
@@ -57,15 +70,37 @@ def load_previous_offers(repo_root: Path, relative_path: str = OFERTAS_FILE) -> 
     return data if isinstance(data, list) else []
 
 
+def _matches_domain(hostname: str, domains: tuple[str, ...]) -> bool:
+    """Retorna True se o hostname corresponder exatamente ou for subdomínio permitido."""
+    host = hostname.lower().rstrip(".")
+    return any(host == domain or host.endswith(f".{domain}") for domain in domains)
+
+
+def _is_amazon_host(hostname: str) -> bool:
+    """Identifica domínios da Amazon para ignorá-los completamente."""
+    host = hostname.lower().rstrip(".")
+    if _matches_domain(host, AMAZON_DOMAINS):
+        return True
+    return host.startswith("amazon.") or ".amazon." in host
+
+
 def is_mercado_livre(offer: dict) -> bool:
-    """Retorna True apenas para ofertas do Mercado Livre, ignorando links da Amazon."""
-    url = str(offer.get("url") or "").strip().lower()
+    """Retorna True apenas para ofertas válidas do Mercado Livre, ignorando links da Amazon."""
+    raw_url = str(offer.get("url") or "").strip()
     loja = str(offer.get("loja") or "").strip().lower()
 
-    if "amazon." in url or "amzn.to" in url or loja == "amazon":
+    if not raw_url or loja == "amazon":
         return False
 
-    return "mercadolivre" in url or "meli.la" in url or loja == "mercado livre"
+    parsed = urllib.parse.urlparse(raw_url)
+    if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
+        return False
+
+    hostname = parsed.hostname.lower().rstrip(".")
+    if _is_amazon_host(hostname):
+        return False
+
+    return _matches_domain(hostname, MERCADO_LIVRE_DOMAINS) or loja == "mercado livre"
 
 
 def find_new_mercado_livre_offers(
@@ -188,10 +223,10 @@ def build_price_block(offer: dict) -> str:
 
 def format_message(offer: dict) -> str:
     """Formata a mensagem HTML da oferta para envio ao Telegram."""
-    titulo = html.escape(str(offer.get("titulo") or "").strip(), quote=False)
-    descricao_resumida = html.escape(summarize_description(offer), quote=False)
+    titulo = html.escape(str(offer.get("titulo") or "").strip())
+    descricao_resumida = html.escape(summarize_description(offer))
     bloco_preco = build_price_block(offer)
-    url = html.escape(str(offer.get("url") or "").strip(), quote=False)
+    url = html.escape(str(offer.get("url") or "").strip())
 
     sections = [f"🔥 <b>{titulo}</b>"]
     if descricao_resumida:
@@ -201,6 +236,17 @@ def format_message(offer: dict) -> str:
     sections.append(f"👇 <b>Confira a oferta no Mercado Livre:</b>\n{url}")
 
     return "\n\n".join(sections)
+
+
+def redact_token(text: str, bot_token: str) -> str:
+    """Remove ocorrências do token (bruto ou URL-encoded) de mensagens de erro/log."""
+    if not bot_token:
+        return text
+    redacted = text.replace(bot_token, "[REDACTED]")
+    encoded_token = urllib.parse.quote(bot_token, safe="")
+    if encoded_token != bot_token:
+        redacted = redacted.replace(encoded_token, "[REDACTED]")
+    return redacted
 
 
 def send_telegram_message(bot_token: str, chat_id: str, message: str) -> None:
@@ -220,18 +266,34 @@ def send_telegram_message(bot_token: str, chat_id: str, message: str) -> None:
         with urllib.request.urlopen(request, timeout=30) as response:
             body = response.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:
-        error_body = exc.read().decode("utf-8", errors="replace")
+        error_body = redact_token(
+            exc.read().decode("utf-8", errors="replace"), bot_token
+        )
         raise RuntimeError(
             f"Erro HTTP {exc.code} ao chamar API do Telegram: {error_body}"
         ) from None
     except urllib.error.URLError as exc:
+        reason = redact_token(str(exc.reason), bot_token)
         raise RuntimeError(
-            f"Erro de conexão ao chamar API do Telegram: {exc.reason}"
+            f"Erro de conexão ao chamar API do Telegram: {reason}"
+        ) from None
+    except (TimeoutError, http.client.HTTPException, OSError) as exc:
+        details = redact_token(str(exc), bot_token)
+        raise RuntimeError(
+            f"Falha de rede ao chamar API do Telegram: {details}"
         ) from None
 
-    result = json.loads(body)
+    try:
+        result = json.loads(body)
+    except json.JSONDecodeError:
+        safe_body = redact_token(body, bot_token)
+        raise RuntimeError(
+            f"Resposta não-JSON da API do Telegram: {safe_body}"
+        ) from None
+
     if not result.get("ok"):
-        raise RuntimeError(f"Resposta inválida da API do Telegram: {body}")
+        safe_body = redact_token(body, bot_token)
+        raise RuntimeError(f"Resposta inválida da API do Telegram: {safe_body}")
 
 
 def main() -> int:
@@ -261,7 +323,11 @@ def main() -> int:
     for offer in new_offers:
         offer_id = str(offer["id"])
         message = format_message(offer)
-        send_telegram_message(bot_token, chat_id, message)
+        try:
+            send_telegram_message(bot_token, chat_id, message)
+        except RuntimeError as exc:
+            print(redact_token(str(exc), bot_token), file=sys.stderr)
+            return 1
         sent_ids.append(offer_id)
         print(f"Oferta enviada para o Telegram: {offer_id}")
 
