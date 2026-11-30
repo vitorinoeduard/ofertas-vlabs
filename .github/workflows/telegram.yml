@@ -1,0 +1,29 @@
+name: Postar ofertas do Mercado Livre no Telegram
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'ofertas.json'
+
+jobs:
+  post-telegram:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Enviar novas ofertas para o Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/post_telegram.py
