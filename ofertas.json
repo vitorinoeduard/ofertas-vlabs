@@ -1,4 +1,40 @@
-[ 
+[
+  {
+    "id": "monitor-lg-ultragear-24-180hz",
+    "titulo": "Monitor Gamer LG UltraGear 24\" IPS Full HD 180Hz 1ms (24GS60F-B)",
+    "categoria": "Tech & Setup",
+    "destaque": "Custo-benefício",
+    "imagem": "",
+    "descricao": "Fluidez competitiva com taxa de atualização de 180Hz, tempo de resposta de 1ms (GtG) e painel IPS com fidelidade de cores sRGB 99% e HDR10. Compatível com NVIDIA G-SYNC e AMD FreeSync, possui entradas HDMI e DisplayPort, bordas ultrafinas e furação VESA 100x100mm para suporte articulado.",
+    "url": "https://www.amazon.com.br/Monitor-LG-UltraGear-DisplayPort-FreeSyncTM/dp/B0D8DPT7ZY?__mk_pt_BR=%C3%85M%C3%85%C5%BD%C3%95%C3%91&crid=6S5YOXU9QYEY&dib=eyJ2IjoiMSJ9.xYE2qWvAyR6rm6kLXLCjDwPZ_xH5baj9hvTwQmFujvm753JcmPEf0NoN5A7PJUR_EIkQ15Oe4mVgBo9ON_3MCuCa9QnWt7uch_kCE_F6j3cUH3sMuETByAMDOwRRdNdWYMlp_nRmVftSf2NYQcGmL9w-UXV1UOCw7kSArMdlsJ1iAFSNonmqO5z0uX0t30i_9wT9OIfrMurtEtGFixnhMqewgLe45CBzXMg7SmF1eGCjZHYM8X1cm924iw7FWpv9Ka0BkxIu6I5ePt958UFQ_DMko7nDC3OWW8N3mzYJe-Q.3T7aFa6AxTGtp6ChSGGnP83yZjnT1kcnzQK3jwqAubw&dib_tag=se&keywords=monitor+lg+ultragear&qid=1796036797&sprefix=monitor+lg+ultrage%2Caps%2C402&sr=8-1-spons&ufe=app_do%3Aamzn1.fos.95de73c3-5dda-43a7-bd1f-63af03b14751&sp_csd=d2lkZ2V0TmFtZT1zcF9hdGY&psc=1&linkCode=ll2&tag=vlabsofertas-20&linkId=a26432f8bc374628eb805d496115676c&ref_=as_li_ss_tl"
+  },
+  {
+    "id": "headset-redragon-zeus-pro-sem-fio",
+    "titulo": "Headset Gamer Sem Fio Redragon Zeus Pro Preto (H510-PRO)",
+    "categoria": "Tech & Setup",
+    "destaque": "Custo-benefício",
+    "imagem": "",
+    "descricao": "Liberdade sem fio com tripla conexão (dongle 2.4GHz de baixa latência, Bluetooth e cabo USB-C removível). Equipado com drivers de 53mm, som Surround 7.1 virtual, almofadas em tecido respirável para longas sessões, microfone destacável e bateria de até 18 horas.",
+    "url": "https://www.amazon.com.br/Headset-Gamer-Redragon-Preto-H510-PRO/dp/B0CNKVYLF5?__mk_pt_BR=%C3%85M%C3%85%C5%BD%C3%95%C3%91&crid=1GS9D4310G14T&dib=eyJ2IjoiMSJ9.yhHLYCFw8-PRQR2Yr3RbxPvJdRUQrjb-QGwS2qXzyK4OFXZO0A66pGywwq4PsKgCjDx5aA-XtvYiGOJDxKQIALGvy-H4FUFrovKLWPeCvnxKVj_Jb6yhwxPcgyjzObH3oDmtq-sF6KlsSEgijta4ZdHdmcrZLIyzPqLWRJyE4qYk3Vjlh1y_cYkUp3C3Jq4MJ239NEGh7X0RlAA3x5eEqjR021rmna3d5dngQ7NhQ4U5x58CzPvqw1L4jLgizRiDaxDCBnnc5_DhhX9QfV_Fzj3ELdwX_uMfaJtA9MEsxGM.72xodkgn1QIosyEzOdoZNLmQU5mgv0CjvIxHcbfBZqI&dib_tag=se&keywords=headset&qid=1796036999&sprefix=headset%2Caps%2C363&sr=8-8&ufe=app_do%3Aamzn1.fos.039ad06c-756b-42cf-b2ab-dcc42e7aa5c9&th=1&linkCode=ll2&tag=vlabsofertas-20&linkId=56ee3b958c1a615f5274eb2014863d0d&ref_=as_li_ss_tl"
+  }, 
+  {
+    "id": "parafusadeira-bosch-gsr-1000-smart",
+    "titulo": "Parafusadeira e Furadeira Bosch GSR 1000 Smart 12V (com Carregador e Maleta)",
+    "categoria": "Casa & Garagem",
+    "destaque": "Mais vendida",
+    "imagem": "",
+    "descricao": "Leve e compacta (apenas 0,9 kg), ideal para montar móveis, fazer reparos em casa e perfurar madeira ou aço. Possui bateria de íons de lítio 12V com autonomia para até 600 parafusamentos por carga, carregador rápido bivolt (1h), torque de 15 Nm, mandril de aperto rápido, luz LED integrada e maleta para transporte.",
+    "url": "https://www.amazon.com.br/Parafusadeira-Furadeira-Bosch-Bivolt-maleta/dp/B08XQWLDKP?__mk_pt_BR=%C3%85M%C3%85%C5%BD%C3%95%C3%91&crid=3K0QMFY31NHBW&dib=eyJ2IjoiMSJ9.0J9QceZKhX99-U5VILayY2daZlKJsd-c3l2uA8G8DnErYNw8nqB3GAkuh-dSTUKrcYhr4DCBp7VVMeWuDLSyiZBbfGyj3SWNxn50FI_kVWFf8g-Rzz3UdzHmR6LIywZsDZTCuIekjQLdDd5EmAn4BkEBYVFefrnWSabtQLz88Z_F4Pi90fwvA5tgeManwTjoOQzUa3KzO4y6wcgwaxHR2DqVrCkR6KEKDVN-2ni3hdg1Bqi-S0vTOK3NKPN1ZcmDqfv5JubJCCkIj0iRg-xk23_kzW316a2Nt8ql9bNKnJw.NwGYl935F3nM2ACqNwfF03EXpVWManKz8tqZEm8g60o&dib_tag=se&keywords=parafusadeira&qid=1796037316&sprefix=parafusadeira%2Caps%2C291&sr=8-6&linkCode=ll2&tag=vlabsofertas-20&linkId=0fa65cea033564ff94a95618d6d54d37&ref_=as_li_ss_tl"
+  },
+  {
+    "id": "kit-6-camisetas-alpha-co",
+    "titulo": "Kit 6 Camisetas Dry Fit Mais Procuradas Alpha Co",
+    "categoria": "Fitness & Treino",
+    "destaque": "Custo-benefício",
+    "imagem": "",
+    "descricao": "Kit com 6 camisetas Dry Fit de manga curta e gola careca, ideais para musculação, corrida, funcional e dia a dia. Tecido leve, anti-suor, de secagem rápida e que quase não amassa, garantindo conforto e liberdade de movimento mesmo nos treinos mais intensos.",
+    "url": "https://www.amazon.com.br/Camisetas-Mais-Procuradas-Alpha-Regular/dp/B0GXGSR99G?__mk_pt_BR=%C3%85M%C3%85%C5%BD%C3%95%C3%91&crid=2XQRWGFB9U7QY&dib=eyJ2IjoiMSJ9.mYrLTWTQVtupUNH832cWGcQ34NAxcSvUjR4TaDvI4nUY2PavacJ3O_0CGrZFCGwDGIJPokghW2Tsc_fpiWK9esC62a4HFCZ21T9Ixlb0Gh8B-ag24BSyeAGcbF9IMn0mbOM4Pfwb_yKKVhZHpsS4XhiwB5YeZ-g5dIoVB_aKZcPf7rP8WQxX7l8ea2UdOVhZqDgBUgtlPhBKaXPbLzxnMFT6WrCrFpU67-K3UEu5da2SAe18bjLBtMlWNHZ7uxlenMV8cPrpJZEhLrhM7ZIpRuNeoJrtSthE6skkkdqX-Ro.Kj8dm4Q3V21ddDJCR6zfEctTKsE07A0TaqFuPrjcmtA&dib_tag=se&keywords=blusa%2Balpha&qid=1796037126&sprefix=bluasa%2Balpha%2Caps%2C314&sr=8-6&ufe=app_do%3Aamzn1.fos.fcd6d665-32ba-4479-9f21-b774e276a678&th=1&psc=1&linkCode=ll2&tag=vlabsofertas-20&linkId=85000408fd3663a258172e75bec3a7e6&ref_=as_li_ss_tl"
+  },
  {
     "id": "porta-capsulas-cafe-verona",
     "titulo": "Porta Cápsulas de Café Verona — Design Premium Italiano",
