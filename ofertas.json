@@ -1,15 +1,4 @@
-[ {
-    "id": "caixa-som-coolmusic-6w-usb-p2",
-    "titulo": "Caixa de Som para PC e Notebook Coolmusic 6W (USB + P2)",
-    "categoria": "Tech & Setup",
-    "destaque": "Mais vendido",
-    "imagem": "",
-    "preco_original": 49.90,
-    "preco_atual": 22.70,
-    "descricao_curta": "Par de caixinhas compactas de 6W com conexão USB + P2, controle de volume integrado e áudio limpo Plug & Play para PC ou notebook.",
-    "descricao": "1º lugar em vendas na categoria, com mais de 15 mil avaliações (nota 4.7). Par de alto-falantes compactos (7x7x7 cm) com 6W de potência, alimentação USB 5V, áudio via P2 3,5mm, controle de volume integrado e sistema Plug & Play compatível com Windows, Linux, macOS e Android.",
-    "url": "https://meli.la/1AMQp8f"
-  },
+[
   {
     "id": "monitor-lg-ultragear-24-180hz",
     "titulo": "Monitor Gamer LG UltraGear 24\" IPS Full HD 180Hz 1ms (24GS60F-B)",
