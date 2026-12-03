@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Posta novas ofertas do Mercado Livre no Telegram quando ofertas.json é atualizado."""
+"""Posta novas ofertas do Mercado Livre e da Amazon no Telegram quando ofertas.json é atualizado."""
 
 import html
 import http.client
@@ -21,10 +21,9 @@ MERCADO_LIVRE_DOMAINS = (
     "meli.la",
 )
 AMAZON_DOMAINS = (
-    "amazon.com",
     "amazon.com.br",
+    "amazon.com",
     "amzn.to",
-    "amzn.com",
 )
 
 
@@ -76,37 +75,29 @@ def _matches_domain(hostname: str, domains: tuple[str, ...]) -> bool:
     return any(host == domain or host.endswith(f".{domain}") for domain in domains)
 
 
-def _is_amazon_host(hostname: str) -> bool:
-    """Identifica domínios da Amazon para ignorá-los completamente."""
-    host = hostname.lower().rstrip(".")
-    if _matches_domain(host, AMAZON_DOMAINS):
-        return True
-    return host.startswith("amazon.") or ".amazon." in host
-
-
-def is_mercado_livre(offer: dict) -> bool:
-    """Retorna True apenas para ofertas válidas do Mercado Livre, ignorando links da Amazon."""
+def detectar_loja(offer: dict) -> str | None:
+    """Valida a URL da oferta e retorna 'Mercado Livre', 'Amazon' ou None."""
     raw_url = str(offer.get("url") or "").strip()
-    loja = str(offer.get("loja") or "").strip().lower()
-
-    if not raw_url or loja == "amazon":
-        return False
+    if not raw_url:
+        return None
 
     parsed = urllib.parse.urlparse(raw_url)
     if parsed.scheme.lower() not in ("http", "https") or not parsed.hostname:
-        return False
+        return None
 
     hostname = parsed.hostname.lower().rstrip(".")
-    if _is_amazon_host(hostname):
-        return False
+    if _matches_domain(hostname, MERCADO_LIVRE_DOMAINS):
+        return "Mercado Livre"
+    if _matches_domain(hostname, AMAZON_DOMAINS):
+        return "Amazon"
 
-    return _matches_domain(hostname, MERCADO_LIVRE_DOMAINS) or loja == "mercado livre"
+    return None
 
 
-def find_new_mercado_livre_offers(
+def find_new_offers(
     current_offers: list[dict], previous_offers: list[dict]
-) -> list[dict]:
-    """Retorna apenas ofertas recém-adicionadas do Mercado Livre comparando pelo campo id."""
+) -> list[tuple[dict, str]]:
+    """Retorna apenas ofertas recém-adicionadas de lojas permitidas comparando pelo campo id."""
     previous_ids = {
         str(item["id"])
         for item in previous_offers
@@ -114,7 +105,7 @@ def find_new_mercado_livre_offers(
     }
 
     seen_ids: set[str] = set()
-    new_ml_offers: list[dict] = []
+    new_offers: list[tuple[dict, str]] = []
 
     for offer in current_offers:
         if not isinstance(offer, dict):
@@ -127,10 +118,11 @@ def find_new_mercado_livre_offers(
             continue
         seen_ids.add(offer_id_str)
 
-        if is_mercado_livre(offer):
-            new_ml_offers.append(offer)
+        loja = detectar_loja(offer)
+        if loja is not None:
+            new_offers.append((offer, loja))
 
-    return new_ml_offers
+    return new_offers
 
 
 def summarize_description(offer: dict, max_length: int = 140) -> str:
@@ -221,8 +213,14 @@ def build_price_block(offer: dict) -> str:
     return f"💰 <b>Por: {preco_atual_fmt}</b>\n{aviso}"
 
 
-def format_message(offer: dict) -> str:
+def format_message(offer: dict, loja: str | None = None) -> str:
     """Formata a mensagem HTML da oferta para envio ao Telegram."""
+    loja_detectada = loja or detectar_loja(offer)
+    if loja_detectada == "Amazon":
+        cta_header = "👇 <b>Confira a oferta na Amazon:</b>"
+    else:
+        cta_header = "👇 <b>Confira a oferta no Mercado Livre:</b>"
+
     titulo = html.escape(str(offer.get("titulo") or "").strip())
     descricao_resumida = html.escape(summarize_description(offer))
     bloco_preco = build_price_block(offer)
@@ -233,7 +231,7 @@ def format_message(offer: dict) -> str:
         sections.append(descricao_resumida)
     if bloco_preco:
         sections.append(bloco_preco)
-    sections.append(f"👇 <b>Confira a oferta no Mercado Livre:</b>\n{url}")
+    sections.append(f"{cta_header}\n{url}")
 
     return "\n\n".join(sections)
 
@@ -302,10 +300,10 @@ def main() -> int:
 
     current_offers = load_current_offers(ofertas_path)
     previous_offers = load_previous_offers(repo_root, OFERTAS_FILE)
-    new_offers = find_new_mercado_livre_offers(current_offers, previous_offers)
+    new_offers = find_new_offers(current_offers, previous_offers)
 
     if not new_offers:
-        print("Não há ofertas novas do Mercado Livre.")
+        print("Não há ofertas novas do Mercado Livre ou da Amazon.")
         return 0
 
     bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
@@ -320,16 +318,16 @@ def main() -> int:
         return 1
 
     sent_ids: list[str] = []
-    for offer in new_offers:
+    for offer, loja in new_offers:
         offer_id = str(offer["id"])
-        message = format_message(offer)
+        message = format_message(offer, loja=loja)
         try:
             send_telegram_message(bot_token, chat_id, message)
         except RuntimeError as exc:
             print(redact_token(str(exc), bot_token), file=sys.stderr)
             return 1
         sent_ids.append(offer_id)
-        print(f"Oferta enviada para o Telegram: {offer_id}")
+        print(f"Oferta enviada para o Telegram ({loja}): {offer_id}")
 
     print(f"IDs enviados: {', '.join(sent_ids)}")
     return 0
