@@ -16,7 +16,7 @@ from pathlib import Path
 OFERTAS_FILE = "ofertas.json"
 GEMINI_ENDPOINT = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
-    "gemini-2.5-flash:generateContent"
+    "gemini-3.5-flash-lite:generateContent"
 )
 
 MERCADO_LIVRE_DOMAINS = (
