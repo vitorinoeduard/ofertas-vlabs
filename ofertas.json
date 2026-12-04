@@ -1,5 +1,18 @@
 [
   {
+    "id": "celular-samsung-galaxy-a17-128gb-azul",
+    "titulo": "Smartphone Samsung Galaxy A17 128GB 4GB RAM 50MP Tela 6.7\" Azul",
+    "categoria": "Tech & Setup",
+    "loja": "Amazon",
+    "destaque": "Oferta imperdível",
+    "imagem": "",
+    "descricao_curta": "Garanta fotos incríveis e ótima autonomia com o Samsung Galaxy A17 de 128GB.",
+    "descricao": "O Samsung Galaxy A17 conta com uma tela imersiva de 6.7 polegadas e conjunto de câmeras de até 50MP para registrar seus melhores momentos. Com 128GB de armazenamento interno e conectividade 50, ele oferece excelente desempenho para o dia a dia. Além disso, possui certificação IP54 contra respingos e facilidade de parcelamento sem juros.",
+    "preco_original": 1599.0,
+    "preco_atual": 994.65,
+    "url": "https://link.amazon/B04lZioDk"
+  },
+  {
     "id": "monitor-lg-ultragear-24-180hz",
     "titulo": "Monitor Gamer LG UltraGear 24\" IPS Full HD 180Hz 1ms (24GS60F-B)",
     "categoria": "Tech & Setup",
