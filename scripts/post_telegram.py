@@ -15,6 +15,7 @@ import urllib.request
 from pathlib import Path
 
 OFERTAS_FILE = "ofertas.json"
+SITE_OFERTAS_URL = "https://ofertas.vitorinolabs.site"
 MERCADO_LIVRE_DOMAINS = (
     "mercadolivre.com",
     "mercadolivre.com.br",
@@ -228,16 +229,19 @@ def format_message(offer: dict, loja: str | None = None) -> str:
     """Formata a mensagem HTML da oferta para envio ao Telegram."""
     loja_detectada = loja or detectar_loja(offer)
     if loja_detectada == "Amazon":
-        cta_header = "👇 <b>Confira a oferta na Amazon:</b>"
+        cta_header = "👇 <b>Confira essa oferta da Amazon no nosso site:</b>"
+        target_url = SITE_OFERTAS_URL
     elif loja_detectada == "Shopee":
         cta_header = "👇 <b>Confira a oferta na Shopee:</b>"
+        target_url = str(offer.get("url") or "").strip()
     else:
         cta_header = "👇 <b>Confira a oferta no Mercado Livre:</b>"
+        target_url = str(offer.get("url") or "").strip()
 
     titulo = html.escape(str(offer.get("titulo") or "").strip())
     descricao_resumida = html.escape(summarize_description(offer))
     bloco_preco = build_price_block(offer)
-    url = html.escape(str(offer.get("url") or "").strip())
+    url = html.escape(target_url)
 
     sections = [f"🔥 <b>{titulo}</b>"]
     if descricao_resumida:
@@ -277,18 +281,20 @@ def formatar_mensagem_whatsapp(offer: dict, loja: str | None = None) -> str:
     """Formata a oferta em texto puro com marcação nativa do WhatsApp para copiar e colar."""
     loja_detectada = loja or detectar_loja(offer)
     if loja_detectada == "Amazon":
-        cta_header = "👇 *Confira a oferta na Amazon:*"
+        cta_header = "👇 *Confira essa oferta da Amazon no nosso site:*"
+        url = SITE_OFERTAS_URL
     elif loja_detectada == "Shopee":
         cta_header = "👇 *Confira a oferta na Shopee:*"
+        url = str(offer.get("url") or "").strip()
     else:
         cta_header = "👇 *Confira a oferta no Mercado Livre:*"
+        url = str(offer.get("url") or "").strip()
 
     categoria = str(offer.get("categoria") or "").strip()
     emoji = CATEGORY_EMOJIS.get(categoria.lower(), "🔥")
     titulo = str(offer.get("titulo") or "").strip()
     descricao_resumida = summarize_description(offer)
     bloco_preco = build_whatsapp_price_block(offer)
-    url = str(offer.get("url") or "").strip()
 
     header = f"{emoji} *{titulo}*"
     if categoria:
