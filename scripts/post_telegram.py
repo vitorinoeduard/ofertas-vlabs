@@ -25,6 +25,11 @@ AMAZON_DOMAINS = (
     "amazon.com",
     "amzn.to",
 )
+CATEGORY_EMOJIS = {
+    "tech & setup": "🖥️",
+    "fitness & treino": "💪",
+    "casa & garagem": "🏠",
+}
 
 
 def load_current_offers(file_path: Path) -> list[dict]:
@@ -236,6 +241,59 @@ def format_message(offer: dict, loja: str | None = None) -> str:
     return "\n\n".join(sections)
 
 
+def build_whatsapp_price_block(offer: dict) -> str:
+    """Monta o bloco de preço e desconto com formatação nativa do WhatsApp."""
+    preco_atual = parse_price(offer.get("preco_atual"))
+    if preco_atual is None:
+        return ""
+
+    preco_original = parse_price(offer.get("preco_original"))
+    preco_atual_fmt = format_price_brl(preco_atual)
+
+    if preco_original is not None and preco_original > preco_atual:
+        desconto = round((1 - preco_atual / preco_original) * 100)
+        preco_original_fmt = format_price_brl(preco_original)
+        return (
+            f"❌ De: ~{preco_original_fmt}~\n"
+            f"💰 *Por: {preco_atual_fmt}* "
+            f"_({desconto}% OFF — valor conferido agora, sujeito a alteração)_"
+        )
+
+    return (
+        f"💰 *Por: {preco_atual_fmt}* "
+        "_(valor conferido agora, sujeito a alteração)_"
+    )
+
+
+def formatar_mensagem_whatsapp(offer: dict, loja: str | None = None) -> str:
+    """Formata a oferta em texto puro com marcação nativa do WhatsApp para copiar e colar."""
+    loja_detectada = loja or detectar_loja(offer)
+    if loja_detectada == "Amazon":
+        cta_header = "👇 *Confira a oferta na Amazon:*"
+    else:
+        cta_header = "👇 *Confira a oferta no Mercado Livre:*"
+
+    categoria = str(offer.get("categoria") or "").strip()
+    emoji = CATEGORY_EMOJIS.get(categoria.lower(), "🔥")
+    titulo = str(offer.get("titulo") or "").strip()
+    descricao_resumida = summarize_description(offer)
+    bloco_preco = build_whatsapp_price_block(offer)
+    url = str(offer.get("url") or "").strip()
+
+    header = f"{emoji} *{titulo}*"
+    if categoria:
+        header = f"{header}\n🏷️ _{categoria}_"
+
+    sections = [header]
+    if descricao_resumida:
+        sections.append(descricao_resumida)
+    if bloco_preco:
+        sections.append(bloco_preco)
+    sections.append(f"{cta_header}\n{url}")
+
+    return "\n\n".join(sections)
+
+
 def redact_token(text: str, bot_token: str) -> str:
     """Remove ocorrências do token (bruto ou URL-encoded) de mensagens de erro/log."""
     if not bot_token:
@@ -247,16 +305,22 @@ def redact_token(text: str, bot_token: str) -> str:
     return redacted
 
 
-def send_telegram_message(bot_token: str, chat_id: str, message: str) -> None:
-    """Envia uma mensagem HTML utilizando a API sendMessage do Telegram."""
+def send_telegram_message(
+    bot_token: str,
+    chat_id: str,
+    message: str,
+    parse_mode: str | None = "HTML",
+) -> None:
+    """Envia uma mensagem utilizando a API sendMessage do Telegram."""
     api_url = f"https://api.telegram.org/bot{bot_token}/sendMessage"
-    payload = urllib.parse.urlencode(
-        {
-            "chat_id": chat_id,
-            "text": message,
-            "parse_mode": "HTML",
-        }
-    ).encode("utf-8")
+    params = {
+        "chat_id": chat_id,
+        "text": message,
+    }
+    if parse_mode:
+        params["parse_mode"] = parse_mode
+
+    payload = urllib.parse.urlencode(params).encode("utf-8")
 
     request = urllib.request.Request(api_url, data=payload, method="POST")
 
@@ -308,6 +372,7 @@ def main() -> int:
 
     bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
     chat_id = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+    admin_chat_id = os.getenv("TELEGRAM_ADMIN_CHAT_ID", "").strip()
 
     if not bot_token or not chat_id:
         print(
@@ -322,12 +387,32 @@ def main() -> int:
         offer_id = str(offer["id"])
         message = format_message(offer, loja=loja)
         try:
-            send_telegram_message(bot_token, chat_id, message)
+            send_telegram_message(bot_token, chat_id, message, parse_mode="HTML")
         except RuntimeError as exc:
             print(redact_token(str(exc), bot_token), file=sys.stderr)
             return 1
         sent_ids.append(offer_id)
         print(f"Oferta enviada para o Telegram ({loja}): {offer_id}")
+
+        if admin_chat_id:
+            whatsapp_message = formatar_mensagem_whatsapp(offer, loja)
+            try:
+                send_telegram_message(
+                    bot_token,
+                    admin_chat_id,
+                    whatsapp_message,
+                    parse_mode=None,
+                )
+                print(
+                    f"Cópia WhatsApp enviada para o chat privado ({loja}): {offer_id}"
+                )
+            except Exception as exc:
+                safe_error = redact_token(str(exc), bot_token)
+                print(
+                    f"Aviso: falha ao enviar cópia WhatsApp para chat privado "
+                    f"({offer_id}): {safe_error}",
+                    file=sys.stderr,
+                )
 
     print(f"IDs enviados: {', '.join(sent_ids)}")
     return 0
