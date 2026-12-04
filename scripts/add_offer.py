@@ -14,6 +14,7 @@ import urllib.request
 from pathlib import Path
 
 OFERTAS_FILE = "ofertas.json"
+DEFAULT_DIRECT_OFFER_FILE = "/tmp/direct_offer.json"
 GEMINI_ENDPOINT = (
     "https://generativelanguage.googleapis.com/v1beta/models/"
     "gemini-3.5-flash-lite:generateContent"
@@ -343,6 +344,9 @@ def main() -> int:
     offer_highlight = os.getenv("OFFER_HIGHLIGHT", "").strip() or "Oferta"
     offer_image_raw = os.getenv("OFFER_IMAGE", "").strip()
     gemini_api_key = os.getenv("GEMINI_API_KEY", "").strip()
+    direct_offer_path = Path(
+        os.getenv("DIRECT_OFFER_FILE", "").strip() or DEFAULT_DIRECT_OFFER_FILE
+    )
 
     if not offer_url or not offer_category or not offer_raw_text:
         print(
@@ -373,14 +377,16 @@ def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
     ofertas_path = repo_root / OFERTAS_FILE
 
-    try:
-        with ofertas_path.open("r", encoding="utf-8") as f:
-            existing_offers = json.load(f)
-        if not isinstance(existing_offers, list):
-            raise ValueError(f"{OFERTAS_FILE} deve conter uma lista JSON.")
-    except (OSError, json.JSONDecodeError, ValueError) as exc:
-        print(f"Erro ao ler {OFERTAS_FILE}: {exc}", file=sys.stderr)
-        return 1
+    existing_offers: list[dict] = []
+    if loja == "Amazon":
+        try:
+            with ofertas_path.open("r", encoding="utf-8") as f:
+                existing_offers = json.load(f)
+            if not isinstance(existing_offers, list):
+                raise ValueError(f"{OFERTAS_FILE} deve conter uma lista JSON.")
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            print(f"Erro ao ler {OFERTAS_FILE}: {exc}", file=sys.stderr)
+            return 1
 
     try:
         gemini_data = call_gemini(
@@ -399,13 +405,25 @@ def main() -> int:
         print(redact_key(str(exc), gemini_api_key), file=sys.stderr)
         return 1
 
-    existing_offers.insert(0, new_offer)
-    ofertas_path.write_text(
-        json.dumps(existing_offers, indent=2, ensure_ascii=False) + "\n",
-        encoding="utf-8",
-    )
+    if loja == "Amazon":
+        existing_offers.insert(0, new_offer)
+        ofertas_path.write_text(
+            json.dumps(existing_offers, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        direct_offer_path.unlink(missing_ok=True)
+        print(f"Oferta da Amazon adicionada em {OFERTAS_FILE}: {new_offer['id']}")
+    else:
+        direct_offer_path.parent.mkdir(parents=True, exist_ok=True)
+        direct_offer_path.write_text(
+            json.dumps(new_offer, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+        print(
+            f"Oferta ({loja}) salva para envio direto em {direct_offer_path}: "
+            f"{new_offer['id']}"
+        )
 
-    print(f"Oferta adicionada com sucesso ({loja}): {new_offer['id']}")
     return 0
 
 

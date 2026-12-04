@@ -15,6 +15,7 @@ import urllib.request
 from pathlib import Path
 
 OFERTAS_FILE = "ofertas.json"
+DEFAULT_DIRECT_OFFER_FILE = "/tmp/direct_offer.json"
 SITE_OFERTAS_URL = "https://ofertas.vitorinolabs.site"
 MERCADO_LIVRE_DOMAINS = (
     "mercadolivre.com",
@@ -376,13 +377,36 @@ def send_telegram_message(
         raise RuntimeError(f"Resposta inválida da API do Telegram: {safe_body}")
 
 
-def main() -> int:
-    repo_root = Path(__file__).resolve().parent.parent
-    ofertas_path = repo_root / OFERTAS_FILE
+def load_direct_offer(file_path: Path) -> list[tuple[dict, str]]:
+    """Carrega uma oferta única para envio direto (sem depender do git diff de ofertas.json)."""
+    with file_path.open("r", encoding="utf-8") as f:
+        data = json.load(f)
 
-    current_offers = load_current_offers(ofertas_path)
-    previous_offers = load_previous_offers(repo_root, OFERTAS_FILE)
-    new_offers = find_new_offers(current_offers, previous_offers)
+    if not isinstance(data, dict) or not data.get("id"):
+        raise ValueError(f"{file_path} deve conter um objeto JSON de oferta válido com campo 'id'.")
+
+    loja = detectar_loja(data)
+    if loja is None:
+        return []
+
+    return [(data, loja)]
+
+
+def main() -> int:
+    direct_offer_path = Path(
+        os.getenv("DIRECT_OFFER_FILE", "").strip() or DEFAULT_DIRECT_OFFER_FILE
+    )
+
+    if direct_offer_path.is_file():
+        print(f"Modo envio direto: carregando oferta de {direct_offer_path}")
+        new_offers = load_direct_offer(direct_offer_path)
+    else:
+        repo_root = Path(__file__).resolve().parent.parent
+        ofertas_path = repo_root / OFERTAS_FILE
+
+        current_offers = load_current_offers(ofertas_path)
+        previous_offers = load_previous_offers(repo_root, OFERTAS_FILE)
+        new_offers = find_new_offers(current_offers, previous_offers)
 
     if not new_offers:
         print("Não há ofertas novas do Mercado Livre, Amazon ou Shopee.")

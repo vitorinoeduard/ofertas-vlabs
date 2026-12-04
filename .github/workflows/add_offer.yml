@@ -57,19 +57,25 @@ jobs:
           OFFER_HIGHLIGHT: ${{ inputs.destaque }}
           OFFER_IMAGE: ${{ inputs.imagem }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DIRECT_OFFER_FILE: /tmp/direct_offer.json
         run: python3 scripts/add_offer.py
 
       - name: Commit e push do ofertas.json
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ofertas.json
-          git commit -m "feat: adiciona nova oferta via workflow"
-          git push
+          if git diff --quiet ofertas.json; then
+            echo "ofertas.json não foi modificado (envio direto). Pulando commit e push."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add ofertas.json
+            git commit -m "feat: adiciona nova oferta via workflow"
+            git push
+          fi
 
       - name: Enviar nova oferta para Telegram e WhatsApp
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+          DIRECT_OFFER_FILE: /tmp/direct_offer.json
         run: python3 scripts/post_telegram.py
