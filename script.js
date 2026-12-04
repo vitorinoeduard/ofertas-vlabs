@@ -10,10 +10,14 @@ const MERCADO_LIVRE_DOMAINS = [
 ];
 
 const AMAZON_DOMAINS = [
-  "amazon.com",
   "amazon.com.br",
+  "amazon.com",
   "amzn.to",
-  "amzn.com",
+];
+
+const SHOPEE_DOMAINS = [
+  "shopee.com.br",
+  "shope.ee",
 ];
 
 let allOffers = [];
@@ -32,13 +36,17 @@ function isAllowedDomain(hostname, allowedDomains) {
   );
 }
 
-function isAmazonHost(hostname) {
-  const host = (hostname || "").toLowerCase().replace(/\.$/, "");
-  return (
-    isAllowedDomain(host, AMAZON_DOMAINS) ||
-    host.startsWith("amazon.") ||
-    host.includes(".amazon.")
-  );
+function detectStoreFromHostname(hostname) {
+  if (isAllowedDomain(hostname, MERCADO_LIVRE_DOMAINS)) {
+    return "Mercado Livre";
+  }
+  if (isAllowedDomain(hostname, AMAZON_DOMAINS)) {
+    return "Amazon";
+  }
+  if (isAllowedDomain(hostname, SHOPEE_DOMAINS)) {
+    return "Shopee";
+  }
+  return null;
 }
 
 function getSafeOfferUrl(rawUrl) {
@@ -48,7 +56,10 @@ function getSafeOfferUrl(rawUrl) {
 
   try {
     const parsed = new URL(trimmed);
-    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+    if (
+      (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+      detectStoreFromHostname(parsed.hostname) !== null
+    ) {
       return parsed.href;
     }
   } catch {
@@ -137,19 +148,18 @@ function createCard(offer) {
   article.appendChild(description);
 
   const safeOfferUrl = getSafeOfferUrl(offer.url);
-  const offerHostname = safeOfferUrl ? new URL(safeOfferUrl).hostname : "";
-  const lojaNormalized =
-    typeof offer.loja === "string" ? offer.loja.trim().toLowerCase() : "";
+  const detectedStore = safeOfferUrl
+    ? detectStoreFromHostname(new URL(safeOfferUrl).hostname)
+    : null;
 
-  // Define o texto do botão automaticamente pela loja ou pelo domínio validado
-  const isMercadoLivre =
-    !isAmazonHost(offerHostname) &&
-    (lojaNormalized === "mercado livre" ||
-      isAllowedDomain(offerHostname, MERCADO_LIVRE_DOMAINS));
-
-  const ctaText = isMercadoLivre
-    ? "Ver preço atualizado no Mercado Livre"
-    : `Ver preço atualizado na ${offer.loja || "Amazon"}`;
+  let ctaText = "Oferta indisponível";
+  if (detectedStore === "Mercado Livre") {
+    ctaText = "Ver preço atualizado no Mercado Livre";
+  } else if (detectedStore === "Amazon") {
+    ctaText = "Ver preço atualizado na Amazon";
+  } else if (detectedStore === "Shopee") {
+    ctaText = "Ver preço atualizado na Shopee";
+  }
 
   const link = document.createElement("a");
   link.className = "cta-btn";

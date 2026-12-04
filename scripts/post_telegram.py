@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Posta novas ofertas do Mercado Livre e da Amazon no Telegram quando ofertas.json é atualizado."""
+"""Posta novas ofertas do Mercado Livre, Amazon e Shopee no Telegram quando ofertas.json é atualizado."""
 
 import html
 import http.client
@@ -24,6 +24,10 @@ AMAZON_DOMAINS = (
     "amazon.com.br",
     "amazon.com",
     "amzn.to",
+)
+SHOPEE_DOMAINS = (
+    "shopee.com.br",
+    "shope.ee",
 )
 CATEGORY_EMOJIS = {
     "tech & setup": "🖥️",
@@ -81,7 +85,7 @@ def _matches_domain(hostname: str, domains: tuple[str, ...]) -> bool:
 
 
 def detectar_loja(offer: dict) -> str | None:
-    """Valida a URL da oferta e retorna 'Mercado Livre', 'Amazon' ou None."""
+    """Valida a URL da oferta e retorna 'Mercado Livre', 'Amazon', 'Shopee' ou None."""
     raw_url = str(offer.get("url") or "").strip()
     if not raw_url:
         return None
@@ -95,6 +99,8 @@ def detectar_loja(offer: dict) -> str | None:
         return "Mercado Livre"
     if _matches_domain(hostname, AMAZON_DOMAINS):
         return "Amazon"
+    if _matches_domain(hostname, SHOPEE_DOMAINS):
+        return "Shopee"
 
     return None
 
@@ -223,6 +229,8 @@ def format_message(offer: dict, loja: str | None = None) -> str:
     loja_detectada = loja or detectar_loja(offer)
     if loja_detectada == "Amazon":
         cta_header = "👇 <b>Confira a oferta na Amazon:</b>"
+    elif loja_detectada == "Shopee":
+        cta_header = "👇 <b>Confira a oferta na Shopee:</b>"
     else:
         cta_header = "👇 <b>Confira a oferta no Mercado Livre:</b>"
 
@@ -270,6 +278,8 @@ def formatar_mensagem_whatsapp(offer: dict, loja: str | None = None) -> str:
     loja_detectada = loja or detectar_loja(offer)
     if loja_detectada == "Amazon":
         cta_header = "👇 *Confira a oferta na Amazon:*"
+    elif loja_detectada == "Shopee":
+        cta_header = "👇 *Confira a oferta na Shopee:*"
     else:
         cta_header = "👇 *Confira a oferta no Mercado Livre:*"
 
@@ -367,7 +377,7 @@ def main() -> int:
     new_offers = find_new_offers(current_offers, previous_offers)
 
     if not new_offers:
-        print("Não há ofertas novas do Mercado Livre ou da Amazon.")
+        print("Não há ofertas novas do Mercado Livre, Amazon ou Shopee.")
         return 0
 
     bot_token = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()

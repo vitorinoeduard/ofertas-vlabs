@@ -1,0 +1,75 @@
+name: Adicionar nova oferta
+
+permissions:
+  contents: write
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Link de afiliado (Mercado Livre, Amazon ou Shopee)"
+        required: true
+        type: string
+      categoria:
+        description: "Categoria"
+        required: true
+        type: choice
+        options:
+          - "Tech & Setup"
+          - "Fitness & Treino"
+          - "Casa & Garagem"
+      texto_anuncio:
+        description: "Cole o texto do anúncio (título, preço original, preço atual e detalhes)"
+        required: true
+        type: string
+      destaque:
+        description: "Selo de destaque (ex: Mais vendido, Oferta, Cupom)"
+        required: false
+        default: "Oferta"
+        type: string
+      imagem:
+        description: "URL da imagem (opcional)"
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  add-offer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Configurar Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Gerar e adicionar oferta com Gemini
+        env:
+          OFFER_URL: ${{ inputs.url }}
+          OFFER_CATEGORY: ${{ inputs.categoria }}
+          OFFER_RAW_TEXT: ${{ inputs.texto_anuncio }}
+          OFFER_HIGHLIGHT: ${{ inputs.destaque }}
+          OFFER_IMAGE: ${{ inputs.imagem }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python3 scripts/add_offer.py
+
+      - name: Commit e push do ofertas.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ofertas.json
+          git commit -m "feat: adiciona nova oferta via workflow"
+          git push
+
+      - name: Enviar nova oferta para Telegram e WhatsApp
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_ADMIN_CHAT_ID: ${{ secrets.TELEGRAM_ADMIN_CHAT_ID }}
+        run: python3 scripts/post_telegram.py
