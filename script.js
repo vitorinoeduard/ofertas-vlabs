@@ -13,6 +13,8 @@ const AMAZON_DOMAINS = [
   "amazon.com.br",
   "amazon.com",
   "amzn.to",
+  "link.amazon",
+  "a.co",
 ];
 
 const SHOPEE_DOMAINS = [

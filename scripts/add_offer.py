@@ -28,6 +28,8 @@ AMAZON_DOMAINS = (
     "amazon.com.br",
     "amazon.com",
     "amzn.to",
+    "link.amazon",
+    "a.co",
 )
 SHOPEE_DOMAINS = (
     "shopee.com.br",
