@@ -9,24 +9,57 @@
   />
   <meta name="referrer" content="no-referrer" />
   <title>Ofertas VLABS | As melhores ofertas em um só lugar</title>
-  <link rel="icon" type="image/png" href="img/ofertasvlabs.png">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin="anonymous" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap"
+    crossorigin="anonymous"
+  />
   <link rel="stylesheet" href="style.css" />
 </head>
 
 <body>
   <header class="header">
-  <div class="container">
-    <div class="logo-container">
-      <a href="./" class="logo-link" aria-label="Voltar para a página inicial">
-        <img src="img/ofertasvlabs.png" alt="Ofertas VLABS - As melhores ofertas em um só lugar" class="logo-img" />
-      </a>
-    </div>
-  </div>
-</header>
+    <div class="container hero">
+      <div class="logo-container">
+        <a href="./" class="logo-link" aria-label="Voltar para a página inicial">
+          <img src="img/ofertasvlabs.png" alt="Ofertas VLABS - As melhores ofertas em um só lugar" class="logo-img" />
+        </a>
+      </div>
 
-  <main class="container">
+      <span class="hero-pill">
+        <span class="hero-pill-dot" aria-hidden="true"></span>
+        VITRINE ATUALIZADA DIARIAMENTE
+      </span>
+
+      <h1 class="hero-title">Curadoria real de ofertas em tech, treino e casa</h1>
+      <p class="hero-subtitle">
+        Produtos selecionados pelo melhor custo-benefício e utilidade no dia a dia — sem ruído, direto ao ponto.
+      </p>
+
+      <div class="hero-actions">
+        <a
+          href="https://canais.vitorinolabs.site"
+          class="hero-cta"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <svg class="hero-cta-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span>Receber alertas no WhatsApp e Telegram</span>
+          <span class="hero-cta-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
     <nav class="filters" id="filters" aria-label="Filtrar por categoria">
-      <button class="filter-btn active" data-category="todas">Todas</button>
+      <button class="filter-btn active" type="button" data-category="todas">Todas</button>
     </nav>
 
     <section class="grid" id="offers-grid" aria-live="polite">
@@ -34,7 +67,10 @@
     </section>
 
     <section id="sobre" class="info-box">
-      <h2>Sobre o Ofertas VLABS</h2>
+      <div class="info-box-header">
+        <span class="info-eyebrow">CURADORIA INDEPENDENTE</span>
+        <h2>Sobre a Ofertas VLABS</h2>
+      </div>
       <p>
         Este site reúne recomendações independentes de produtos avaliados por custo-benefício e utilidade real.
         Os preços e a disponibilidade variam conforme o estoque da loja parceira, por isso sempre verifique o valor atualizado diretamente na página do produto.
@@ -43,16 +79,23 @@
   </main>
 
   <footer class="footer">
-    <div class="container">
+    <div class="container footer-inner">
       <p class="disclaimer">
         <strong>Aviso legal:</strong> Como Associado da Amazon, eu ganho com compras qualificadas.
       </p>
       <p class="footer-links">
-        <a href="#sobre">Sobre</a> •
+        <a href="#sobre">Sobre</a>
+        <span class="footer-sep" aria-hidden="true">•</span>
+        <a
+          href="https://canais.vitorinolabs.site"
+          target="_blank"
+          rel="noopener noreferrer"
+        >Canais de Alertas</a>
+        <span class="footer-sep" aria-hidden="true">•</span>
         <a href="#privacidade" id="privacy-toggle">Política de Privacidade</a>
       </p>
       <p id="privacy-text" class="privacy-text hidden">
-        Este site não coleta dados pessoais sensíveis. Ao clicar em uma oferta, você será direcionado ao site oficial da Amazon, sujeito à política de privacidade e cookies da plataforma.
+        Este site não coleta dados pessoais sensíveis. Ao clicar em uma oferta, você será direcionado ao site oficial da loja parceira, sujeito à política de privacidade e cookies da plataforma.
       </p>
     </div>
   </footer>
