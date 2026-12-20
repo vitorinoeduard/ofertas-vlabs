@@ -1,5 +1,18 @@
 [
   {
+    "id": "oleo-vegetal-aloe-vera-organo",
+    "titulo": "Óleo Vegetal de Aloe Vera Babosa Organo 100% Puro",
+    "categoria": "Fitness & Treino",
+    "loja": "Amazon",
+    "destaque": "Oferta imperdível",
+    "imagem": "https://m.media-amazon.com/images/W/BW_MEDIAX_AVIF_MEASUREMENT_1306696-T4/images/I/51OH1CeeAmL._AC_SL1080_.jpg",
+    "descricao_curta": "Hidrate cabelos e corpo profundamente com o óleo vegetal de Aloe Vera 100% puro.",
+    "descricao": "Este óleo vegetal de aloe vera organo 100% puro é ideal para o cuidado capilar e corporal. Sua fórmula natural oferece hidratação intensa e nutrição para a pele e os cabelos.",
+    "preco_original": 24.9,
+    "preco_atual": 23.65,
+    "url": "https://link.amazon/B001vGA6n"
+  },
+  {
     "id": "celular-samsung-galaxy-a17-128gb-azul",
     "titulo": "Smartphone Samsung Galaxy A17 128GB 4GB RAM 50MP Tela 6.7\" Azul",
     "categoria": "Tech & Setup",
