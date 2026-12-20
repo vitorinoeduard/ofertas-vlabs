@@ -36,6 +36,12 @@ SHOPEE_DOMAINS = (
     "shopee.com.br",
     "shope.ee",
 )
+ALLOWED_CATEGORIES = (
+    "Tech & Setup",
+    "Fitness & Treino",
+    "Casa & Garagem",
+    "Beleza & Cuidados",
+)
 
 
 def _matches_domain(hostname: str, domains: tuple[str, ...]) -> bool:
@@ -351,6 +357,14 @@ def main() -> int:
     if not offer_url or not offer_category or not offer_raw_text:
         print(
             "Erro: OFFER_URL, OFFER_CATEGORY e OFFER_RAW_TEXT são obrigatórios.",
+            file=sys.stderr,
+        )
+        return 1
+
+    if offer_category not in ALLOWED_CATEGORIES:
+        print(
+            f"Erro: categoria inválida '{offer_category}'. "
+            f"Categorias permitidas: {', '.join(ALLOWED_CATEGORIES)}.",
             file=sys.stderr,
         )
         return 1

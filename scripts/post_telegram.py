@@ -37,6 +37,7 @@ CATEGORY_EMOJIS = {
     "tech & setup": "🖥️",
     "fitness & treino": "💪",
     "casa & garagem": "🏠",
+    "beleza & cuidados": "✨",
 }
 
 

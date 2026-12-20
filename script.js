@@ -191,14 +191,22 @@ function renderOffers(list) {
 }
 
 function renderFilters(offers) {
-  const categories = [...new Set(offers.map((o) => o.categoria))];
+  const existingCategories = new Set(
+    Array.from(filtersContainer.querySelectorAll(".filter-btn")).map(
+      (btn) => btn.dataset.category
+    )
+  );
+  const categories = [...new Set(offers.map((o) => o.categoria).filter(Boolean))];
 
   categories.forEach((category) => {
+    if (existingCategories.has(category)) return;
     const btn = document.createElement("button");
+    btn.type = "button";
     btn.className = "filter-btn";
     btn.dataset.category = category;
     btn.textContent = category;
     filtersContainer.appendChild(btn);
+    existingCategories.add(category);
   });
 
   filtersContainer.addEventListener("click", (e) => {

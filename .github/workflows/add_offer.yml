@@ -18,6 +18,7 @@ on:
           - "Tech & Setup"
           - "Fitness & Treino"
           - "Casa & Garagem"
+          - "Beleza & Cuidados"
       texto_anuncio:
         description: "Cole o texto do anúncio (título, preço original, preço atual e detalhes)"
         required: true
