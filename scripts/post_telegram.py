@@ -231,15 +231,14 @@ def build_price_block(offer: dict) -> str:
 def format_message(offer: dict, loja: str | None = None) -> str:
     """Formata a mensagem HTML da oferta para envio ao Telegram."""
     loja_detectada = loja or detectar_loja(offer)
+    target_url = str(offer.get("url") or "").strip()
+
     if loja_detectada == "Amazon":
-        cta_header = "👇 <b>Confira essa oferta da Amazon no nosso site:</b>"
-        target_url = SITE_OFERTAS_URL
+        cta_header = "👇 <b>Confira a oferta na Amazon:</b>"
     elif loja_detectada == "Shopee":
         cta_header = "👇 <b>Confira a oferta na Shopee:</b>"
-        target_url = str(offer.get("url") or "").strip()
     else:
         cta_header = "👇 <b>Confira a oferta no Mercado Livre:</b>"
-        target_url = str(offer.get("url") or "").strip()
 
     titulo = html.escape(str(offer.get("titulo") or "").strip())
     descricao_resumida = html.escape(summarize_description(offer))
@@ -252,6 +251,8 @@ def format_message(offer: dict, loja: str | None = None) -> str:
     if bloco_preco:
         sections.append(bloco_preco)
     sections.append(f"{cta_header}\n{url}")
+    if loja_detectada == "Amazon":
+        sections.append("<i>Preços e estoques podem variar.</i>")
 
     return "\n\n".join(sections)
 

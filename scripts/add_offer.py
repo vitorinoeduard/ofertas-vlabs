@@ -411,18 +411,17 @@ def main() -> int:
             json.dumps(existing_offers, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8",
         )
-        direct_offer_path.unlink(missing_ok=True)
         print(f"Oferta da Amazon adicionada em {OFERTAS_FILE}: {new_offer['id']}")
-    else:
-        direct_offer_path.parent.mkdir(parents=True, exist_ok=True)
-        direct_offer_path.write_text(
-            json.dumps(new_offer, indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
-        print(
-            f"Oferta ({loja}) salva para envio direto em {direct_offer_path}: "
-            f"{new_offer['id']}"
-        )
+
+    direct_offer_path.parent.mkdir(parents=True, exist_ok=True)
+    direct_offer_path.write_text(
+        json.dumps(new_offer, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    print(
+        f"Oferta ({loja}) salva para envio no Telegram em {direct_offer_path}: "
+        f"{new_offer['id']}"
+    )
 
     return 0
 
